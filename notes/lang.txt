@@ -1,0 +1,9 @@
+Silver Lang - the language of A's and B's
+
+features:
+ - variable assignment
+ - two types: boolean and number
+ - number type: arbitrary precision math
+ - goto
+ - print characters
+ - run scripts using the Gauss interpreter. Uses Python or C maybe? 
