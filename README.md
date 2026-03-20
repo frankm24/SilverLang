@@ -2,7 +2,7 @@
 
 **The language of A's and B's.**
 
-Silver Lang is an esoteric programming language where all source code is written using only the characters `A` and `B` (plus whitespace as delimiters). Programs are run using the **Gauss** interpreter.
+Silver Lang is an esoteric, Turing-complete programming language where all source code is written using only the characters `A` and `B` (plus whitespace as delimiters). Programs are saved with the `.ag` extension and run using the **Gauss** interpreter.
 
 ## Language Specification
 
@@ -11,7 +11,8 @@ Silver Lang is an esoteric programming language where all source code is written
 - Programs consist of lines of `A` and `B` characters separated by whitespace.
 - Each line is one statement.
 - Blank lines are ignored.
-- Only uppercase `A`, `B`, spaces, tabs, and newlines are valid characters.
+- `A`/`a` and `B`/`b` are valid program characters — case is ignored.
+- Spaces separate tokens within a line. Newlines separate statements.
 
 ### Types
 
@@ -60,7 +61,7 @@ Each statement begins with an opcode prefix that determines the operation. Opera
 
 | Opcode | Name      | Syntax          | Description                                      |
 |--------|-----------|-----------------|--------------------------------------------------|
-| `AA`   | PRINT     | `AA <expr>`     | Evaluate expr as a number, print as ASCII char   |
+| `AA`   | PRINT-ASCII | `AA <expr>`   | Evaluate expr as a number, print as ASCII char   |
 | `AAB`  | PRINT-NUM | `AAB <expr>`    | Evaluate expr as a number, print as decimal text |
 
 #### Variables & Arithmetic

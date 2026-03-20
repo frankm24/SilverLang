@@ -1,0 +1,2 @@
+class AgSyntaxError(Exception):
+    pass
