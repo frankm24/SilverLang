@@ -69,27 +69,27 @@ Each statement begins with an opcode prefix that determines the operation. Opera
 | Opcode | Name | Syntax                    | Description          |
 |--------|------|---------------------------|----------------------|
 | `AB`   | SET  | `AB <varname> <expr>`     | Assign expr to var   |
-| `ABA`  | ADD  | `ABA <var> <expr> <expr>` | var = expr1 + expr2  |
-| `ABB`  | SUB  | `ABB <var> <expr> <expr>` | var = expr1 - expr2  |
-| `BAA`  | MUL  | `BAA <var> <expr> <expr>` | var = expr1 * expr2  |
+| `ABA`  | ADD  | `ABA <varname> <expr> <expr>` | varname = expr1 + expr2  |
+| `ABB`  | SUB  | `ABB <varname> <expr> <expr>` | varname = expr1 - expr2  |
+| `BAA`  | MUL  | `BAA <varname> <expr> <expr>` | varname = expr1 * expr2  |
 
-In arithmetic opcodes, `<var>` is a raw variable name (no type tag).
+In arithmetic opcodes, `<varname>` is a raw variable name (no type tag).
 
 #### Comparisons & Logic
 
-| Opcode | Name   | Syntax                    | Description                          |
-|--------|--------|---------------------------|--------------------------------------|
-| `BAB`  | CMP-EQ | `BAB <var> <expr> <expr>` | var = 1 if expr1 == expr2, else 0    |
-| `BBA`  | CMP-LT | `BBA <var> <expr> <expr>` | var = 1 if expr1 < expr2, else 0     |
-| `BBB`  | NOT    | `BBB <var> <expr>`        | var = 1 if expr == 0, else 0         |
+| Opcode | Name   | Syntax                          | Description                          |
+|--------|--------|---------------------------------|--------------------------------------|
+| `BAB`  | CMP-EQ | `BAB <varname> <expr> <expr>`   | varname = 1 if expr1 == expr2, else 0    |
+| `BBA`  | CMP-LT | `BBA <varname> <expr> <expr>`   | varname = 1 if expr1 < expr2, else 0     |
+| `BBB`  | NOT    | `BBB <varname> <expr>`          | varname = 1 if expr == 0, else 0         |
 
 #### Control Flow
 
 | Opcode | Name    | Syntax                 | Description                                |
 |--------|---------|------------------------|--------------------------------------------|
 | `BB`   | LABEL   | `BB <labelname>`       | Declare a jump target                      |
-| `BA`   | GOTO    | `BA <label>`           | Jump to label unconditionally              |
-| `AAA`  | GOTO-IF | `AAA <label> <expr>`   | Jump to label if expr is nonzero (truthy)  |
+| `BA`   | GOTO    | `BA <labelname>`       | Jump to label unconditionally              |
+| `AAA`  | GOTO-IF | `AAA <labelname> <expr>` | Jump to label if expr is nonzero (truthy)  |
 
 Label names are raw `A`/`B` sequences (no type tag).
 
