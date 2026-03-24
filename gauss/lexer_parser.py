@@ -1,43 +1,24 @@
-from dataclasses import dataclass
-
 from gauss.errors import AgSyntaxError
-
-
-@dataclass(frozen=True)
-class AgToken:
-    pass
-
-
-@dataclass(frozen=True)
-class AgOperation(AgToken):
-    name: str
-
-
-@dataclass(frozen=True)
-class AgLiteral(AgToken):
-    value: int
-
-
-@dataclass(frozen=True)
-class AgVarRef(AgToken):
-    name: str
-
-
-@dataclass(frozen=True)
-class AgLabel(AgToken):
-    name: str
-
-
-@dataclass(frozen=True)
-class AgLine:
-    tokens: list[AgToken]
-
-
-@dataclass(frozen=True)
-class AgProgram:
-    lines: list[AgLine]
-    label_table: dict[str, int]
-
+from gauss.instructions import (
+    AddInstruction,
+    AgInstruction,
+    AgLabel,
+    AgLiteral,
+    AgProgram,
+    AgToken,
+    AgVarRef,
+    CmpEqInstruction,
+    CmpLtInstruction,
+    DeclareLabelInstruction,
+    GotoIfInstruction,
+    GotoLabelInstruction,
+    MulInstruction,
+    NotInstruction,
+    PrintAsciiInstruction,
+    PrintNumInstruction,
+    SetInstruction,
+    SubInstruction,
+)
 
 AG_OPCODES = {
     "AA": "print-ascii",
@@ -52,6 +33,14 @@ AG_OPCODES = {
     "BB": "label",
     "BA": "goto",
     "AAA": "goto-if",
+}
+
+AG_ARITH_INSTRUCTIONS = {
+    "add": AddInstruction,
+    "sub": SubInstruction,
+    "mul": MulInstruction,
+    "cmp-eq": CmpEqInstruction,
+    "cmp-lt": CmpLtInstruction,
 }
 
 
@@ -70,10 +59,9 @@ def parse_expr(expr: str, line: int) -> AgToken:
 
 
 def parse_word_lines(lines: list[list[str]]) -> AgProgram:
-    parsed_lines: list[AgLine] = []
+    parsed_lines: list[AgInstruction] = []
     labels: dict[str, int] = {}
     for i, line in enumerate(lines, 1):
-        parsed_tokens: list[AgToken] = []
         opcode_raw = line[0]
         opcode_name = AG_OPCODES.get(opcode_raw)
         match opcode_name:
@@ -82,54 +70,54 @@ def parse_word_lines(lines: list[list[str]]) -> AgProgram:
                     raise AgSyntaxError(
                         f"Expected 1 argument on line {i}, got {len(line) - 1}"
                     )
-                parsed_tokens.append(AgOperation(opcode_name))
-                expr = line[1]
-                parsed_tokens.append(parse_expr(expr, i))
+                cls = (
+                    PrintAsciiInstruction
+                    if opcode_name == "print-ascii"
+                    else PrintNumInstruction
+                )
+                instruction = cls(parse_expr(line[1], i))
             case "set" | "not":
                 if len(line) != 3:
                     raise AgSyntaxError(
                         f"Expected 2 arguments on line {i}, got {len(line) - 1}"
                     )
-                parsed_tokens.append(AgOperation(opcode_name))
-                varname = line[1]
-                parsed_tokens.append(AgVarRef(varname))
-                expr = line[2]
-                parsed_tokens.append(parse_expr(expr, i))
+                cls = SetInstruction if opcode_name == "set" else NotInstruction
+                instruction = cls(line[1], parse_expr(line[2], i))
             case "add" | "sub" | "mul" | "cmp-eq" | "cmp-lt":
                 if len(line) != 4:
                     raise AgSyntaxError(
                         f"Expected 3 arguments on line {i}, got {len(line) - 1}"
                     )
-                parsed_tokens.append(AgOperation(opcode_name))
-                varname = line[1]
-                parsed_tokens.append(AgVarRef(varname))
-                expr1 = line[2]
-                parsed_tokens.append(parse_expr(expr1, i))
-                expr2 = line[3]
-                parsed_tokens.append(parse_expr(expr2, i))
+                cls = AG_ARITH_INSTRUCTIONS[opcode_name]
+                instruction = cls(
+                    line[1],
+                    parse_expr(line[2], i),
+                    parse_expr(line[3], i),
+                )
             case "label" | "goto":
                 if len(line) != 2:
                     raise AgSyntaxError(
                         f"Expected 1 argument on line {i}, got {len(line) - 1}"
                     )
-                parsed_tokens.append(AgOperation(opcode_name))
-                labelname = line[1]
-                parsed_tokens.append(AgLabel(labelname))
+                cls = (
+                    DeclareLabelInstruction
+                    if opcode_name == "label"
+                    else GotoLabelInstruction
+                )
+                instruction = cls(AgLabel(line[1]))
                 if opcode_name == "label":
-                    labels[labelname] = i
+                    labels[line[1]] = i - 1
             case "goto-if":
                 if len(line) != 3:
                     raise AgSyntaxError(
                         f"Expected 2 arguments on line {i}, got {len(line) - 1}"
                     )
-                parsed_tokens.append(AgOperation(opcode_name))
-                labelname = line[1]
-                parsed_tokens.append(AgLabel(labelname))
-                expr = line[2]
-                parsed_tokens.append(parse_expr(expr, i))
+                instruction = GotoIfInstruction(
+                    AgLabel(line[1]), parse_expr(line[2], i)
+                )
             case _:
                 raise AgSyntaxError(
                     f"Invalid opcode at line {i}: `{opcode_raw}`"
                 )
-        parsed_lines.append(AgLine(parsed_tokens))
+        parsed_lines.append(instruction)
     return AgProgram(parsed_lines, labels)
