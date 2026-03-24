@@ -49,7 +49,7 @@ class AgProgramState:
 class AgInstruction:
     @abstractmethod
     def evaluate(self, state: AgProgramState) -> None:
-        pass
+        pass  # pragma: no cover
 
 
 @dataclass(frozen=True)
