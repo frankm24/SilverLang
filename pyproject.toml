@@ -5,6 +5,9 @@ description = "Gauss interpreter for Silver Lang"
 requires-python = ">=3.12"
 dependencies = ["pytest"]
 
+[project.scripts]
+gauss = "gauss.cli:main"
+
 [build-system]
 requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
